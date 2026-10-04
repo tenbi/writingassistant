@@ -389,6 +389,11 @@ textarea {
   color: #ffffff;
 }
 
+.badge-youtube {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .dialogOverlay {
   position: fixed;
   inset: 0;

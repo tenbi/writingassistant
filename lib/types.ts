@@ -1,4 +1,4 @@
-export type SupportedPlatform = "x" | "threads" | "instagram" | "tiktok";
+export type SupportedPlatform = "x" | "threads" | "instagram" | "tiktok" | "youtube";
 
 export type TemplateDefinition = {
   id: string;
@@ -55,6 +55,7 @@ export type TemplateVariables = {
   engagement_count: string;
   engagement_label: string;
   likes_count: string;
+  like_label: string;
   post_url: string;
   embed_shortcode: string;
   embed_shortcode_1: string;

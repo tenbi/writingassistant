@@ -2,6 +2,9 @@ import type { SupportedPlatform } from "@/lib/types";
 
 export function normalizeSocialUrl(inputUrl: string, platform: SupportedPlatform): string {
   const url = new URL(inputUrl);
+  if (platform === "youtube") {
+    return normalizeYouTubeUrl(url);
+  }
   url.hash = "";
   url.search = "";
 
@@ -21,6 +24,33 @@ export function normalizeSocialUrl(inputUrl: string, platform: SupportedPlatform
   url.pathname = cleanupPath(url.pathname);
 
   return url.toString();
+}
+
+export function getYouTubeVideoId(inputUrl: string): string {
+  const url = new URL(inputUrl);
+  const host = url.hostname.toLowerCase();
+  let candidate = "";
+
+  if (host === "youtu.be" || host === "www.youtu.be") {
+    candidate = url.pathname.split("/").filter(Boolean)[0] ?? "";
+  } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+    const segments = url.pathname.split("/").filter(Boolean);
+    if (segments[0] === "watch") {
+      candidate = url.searchParams.get("v") ?? "";
+    } else if (["shorts", "live", "embed", "v"].includes(segments[0])) {
+      candidate = segments[1] ?? "";
+    }
+  }
+
+  if (!/^[A-Za-z0-9_-]{11}$/.test(candidate)) {
+    throw new Error("YouTube の動画 ID を URL から確認できませんでした。動画の共有 URL を入力してください。");
+  }
+
+  return candidate;
+}
+
+function normalizeYouTubeUrl(url: URL): string {
+  return `https://www.youtube.com/watch?v=${getYouTubeVideoId(url.toString())}`;
 }
 
 function normalizeInstagramPath(pathname: string): string {

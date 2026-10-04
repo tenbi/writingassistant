@@ -4,7 +4,7 @@ SNS 投稿 URL から、WordPress ブロックエディタ向けのテンプレ�
 
 ## アプリ概要
 
-このアプリでは、X / Threads / Instagram / TikTok の投稿 URL をもとに、媒体掲載向けの固定テンプレートを出力できます。
+このアプリでは、X / Threads / Instagram / TikTok / YouTube の投稿 URL をもとに、媒体掲載向けの固定テンプレートを出力できます。
 
 - テンプレートを選ぶ
 - クレジット種別を選ぶ
@@ -12,7 +12,9 @@ SNS 投稿 URL から、WordPress ブロックエディタ向けのテンプレ�
 - 必要ならプロフィール情報を手動で整える
 - 生成結果をコピーして使う
 
-URL から取得した情報は左カラムで編集できるので、自動取得しきれない項目があってもそのまま補正できます。
+URL から取得した情報は左カラムで編集できるので、自動取得しきれない項目があってもそのまま補正できます。YouTube は `youtu.be`、`watch?v=`、`shorts/`、`live/` の URL を `https://www.youtube.com/watch?v=動画ID` に統一します。生成本文では WordPress の YouTube 埋め込みブロックを出力します。
+
+YouTube のクリエイター名とチャンネル URL は公開 oEmbed 情報から取得を試みます。再生数・高評価数の自動取得には YouTube Data API v3 の API キーを画面で入力してください。キーは保存されず、ブラウザから Google API に送られます。公開サイトで使うキーは Google Cloud 側で HTTP リファラーと YouTube Data API v3 に利用制限を設定してください。キーなし、取得失敗、非公開動画の場合は手動で補完できます。
 
 ## GitHub Pages での使い方
 
@@ -27,7 +29,7 @@ URL から取得した情報は左カラムで編集できるので、自動取�
 
 ## できること
 
-- X / Threads / Instagram / TikTok の投稿 URL 入力
+- X / Threads / Instagram / TikTok / YouTube の投稿 URL 入力
 - URL の正規化とプラットフォーム判定
 - テンプレート切り替え
 - クレジット種別切り替え

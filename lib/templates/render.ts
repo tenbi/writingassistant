@@ -6,12 +6,12 @@ import type { RenderTemplateRequest, TemplateVariables } from "@/lib/types";
 export function renderTemplate({ templateId, profile, creditType, reactionUrls }: RenderTemplateRequest): string {
   const template = getTemplateById(templateId);
   const platformCopy = PLATFORM_LABELS[profile.platform];
-  const userIdWithAt = ensureAtPrefix(profile.userId);
+  const userIdWithAt = profile.platform === "youtube" ? profile.userId.trim() : ensureAtPrefix(profile.userId);
   const authorLabel = resolveAuthorLabel(profile.userName, userIdWithAt);
   const engagementCount = resolveCountValue(profile.viewCount);
   const likesCount = resolveCountValue(profile.likeCount);
   const reactionShortcodes = Array.from({ length: 6 }, (_, index) =>
-    buildEmbedShortcodeFromInput(reactionUrls[index] ?? ""),
+    buildEmbedShortcodeFromInput(reactionUrls[index] ?? "", profile.platform),
   );
 
   const variables: TemplateVariables = {
@@ -22,8 +22,9 @@ export function renderTemplate({ templateId, profile, creditType, reactionUrls }
     service_name: platformCopy.label,
     author_label: authorLabel,
     engagement_count: engagementCount,
-    engagement_label: profile.platform === "tiktok" ? "再生" : "表示",
+    engagement_label: profile.platform === "tiktok" || profile.platform === "youtube" ? "再生" : "表示",
     likes_count: likesCount,
+    like_label: profile.platform === "youtube" ? "高評価" : "いいね",
     post_url: profile.normalizedUrl,
     embed_shortcode: buildEmbedShortcode(profile.platform, profile.normalizedUrl),
     embed_shortcode_1: reactionShortcodes[0],
@@ -40,12 +41,38 @@ export function renderTemplate({ templateId, profile, creditType, reactionUrls }
     user_name: authorLabel,
     profile_url: profile.profileUrl,
     user_id_link: buildUserIdLink(userIdWithAt, profile.profileUrl),
-    credit_text: buildCreditText(creditType, platformCopy.label, authorLabel, userIdWithAt, profile.profileUrl),
+    credit_text: buildCreditText(creditType, platformCopy.label, authorLabel, userIdWithAt, profile.profileUrl, profile.platform === "youtube"),
   };
 
-  return template.content.replace(/\{\{(\w+)\}\}/g, (_, key: keyof TemplateVariables) => {
+  const content = profile.platform === "youtube" ? convertYouTubeEmbeds(template.content, variables) : template.content;
+  return content.replace(/\{\{(\w+)\}\}/g, (_, key: keyof TemplateVariables) => {
     return variables[key] ?? "";
   });
+}
+
+function convertYouTubeEmbeds(content: string, variables: TemplateVariables): string {
+  return content.replace(
+    /<!-- wp:shortcode-preview\/shortcode-preview \{"shortcodeText":"\{\{(embed_shortcode(?:_[1-6])?)\}\}"\} \/-->/g,
+    (_, key: keyof TemplateVariables) => buildYouTubeEmbedBlock(variables[key]),
+  )
+    .replaceAll("投稿したのは、{{platform_post_label}}ユーザーの", "動画を公開したのは、YouTubeクリエイターの")
+    .replaceAll("この投稿に対し、{{platform_post_label}}では", "この動画に対し、YouTubeでは")
+    .replaceAll("話題の投稿", "話題の動画")
+    .replaceAll("※メインの投稿", "※メインの動画");
+}
+
+function buildYouTubeEmbedBlock(url: string): string {
+  if (!url) {
+    return "";
+  }
+
+  return [
+    `<!-- wp:embed {"url":${JSON.stringify(url)},"type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->`,
+    '<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">',
+    url,
+    '</div></figure>',
+    '<!-- /wp:embed -->',
+  ].join("\r\n");
 }
 
 function buildUserIdLink(userIdWithAt: string, profileUrl: string): string {
@@ -65,16 +92,18 @@ function buildQuoteCreditText(
   displayName: string,
   userIdWithAt: string,
   profileUrl: string,
+  isVideo: boolean,
 ): string {
-  return `画像は${escapeHtml(serviceName)}アカウント「${escapeHtml(displayName)}」（${buildUserIdLink(userIdWithAt, profileUrl)}）より引用`;
+  return `${isVideo ? "動画" : "画像"}は${escapeHtml(serviceName)}アカウント「${escapeHtml(displayName)}」（${buildUserIdLink(userIdWithAt, profileUrl)}）より引用`;
 }
 
 function buildPermissionCreditText(
   displayName: string,
   userIdWithAt: string,
   profileUrl: string,
+  isVideo: boolean,
 ): string {
-  return `画像提供：${escapeHtml(displayName)}（${buildUserIdLink(userIdWithAt, profileUrl)}）さん`;
+  return `${isVideo ? "動画" : "画像"}提供：${escapeHtml(displayName)}（${buildUserIdLink(userIdWithAt, profileUrl)}）さん`;
 }
 
 function buildCreditText(
@@ -83,10 +112,11 @@ function buildCreditText(
   displayName: string,
   userIdWithAt: string,
   profileUrl: string,
+  isVideo: boolean,
 ): string {
   return creditType === "permission"
-    ? buildPermissionCreditText(displayName, userIdWithAt, profileUrl)
-    : buildQuoteCreditText(serviceName, displayName, userIdWithAt, profileUrl);
+    ? buildPermissionCreditText(displayName, userIdWithAt, profileUrl, isVideo)
+    : buildQuoteCreditText(serviceName, displayName, userIdWithAt, profileUrl, isVideo);
 }
 
 function ensureAtPrefix(userId: string): string {
@@ -117,13 +147,15 @@ function buildEmbedShortcode(platform: RenderTemplateRequest["profile"]["platfor
       return `[threads_embed ${normalizedUrl}]`;
     case "tiktok":
       return `[tiktok_embed ${normalizedUrl}]`;
+    case "youtube":
+      return normalizedUrl;
     case "x":
     default:
       return `[twitter_embed ${normalizedUrl}]`;
   }
 }
 
-function buildEmbedShortcodeFromInput(inputUrl: string): string {
+function buildEmbedShortcodeFromInput(inputUrl: string, mainPlatform: RenderTemplateRequest["profile"]["platform"]): string {
   const trimmed = inputUrl.trim();
 
   if (!trimmed) {
@@ -131,7 +163,16 @@ function buildEmbedShortcodeFromInput(inputUrl: string): string {
   }
 
   const platform = detectPlatform(trimmed);
+  if (mainPlatform === "youtube" && platform !== "youtube") {
+    throw new Error("YouTube の他投稿欄には YouTube の動画 URL を入力してください。");
+  }
+  if (mainPlatform !== "youtube" && platform === "youtube") {
+    throw new Error("YouTube の動画 URL を使う場合は、メイン URL も YouTube にしてください。");
+  }
   const normalizedUrl = normalizeSocialUrl(trimmed, platform);
+  if (platform === "youtube") {
+    return normalizedUrl;
+  }
   return buildEmbedShortcode(platform, normalizedUrl);
 }
 

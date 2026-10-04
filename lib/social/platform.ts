@@ -5,6 +5,7 @@ const PLATFORM_HOSTS: Record<SupportedPlatform, string[]> = {
   threads: ["threads.com", "threads.net", "www.threads.com", "www.threads.net"],
   instagram: ["instagram.com", "www.instagram.com"],
   tiktok: ["tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com"],
+  youtube: ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtu.be"],
 };
 
 export function detectPlatform(inputUrl: string): SupportedPlatform {

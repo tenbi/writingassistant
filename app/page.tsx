@@ -26,6 +26,7 @@ export default function Page() {
   const [profile, setProfile] = useState<ResolvedSocialProfile>(() => createInitialProfile());
   const [reactionUrls, setReactionUrls] = useState<string[]>(() => createEmptyReactionUrls());
   const [creditType, setCreditType] = useState<CreditType>("permission");
+  const [youtubeApiKey, setYoutubeApiKey] = useState("");
   const [output, setOutput] = useState("");
   const [status, setStatus] = useState(DEFAULT_STATUS_MESSAGE);
   const [renderError, setRenderError] = useState("");
@@ -35,6 +36,7 @@ export default function Page() {
   const selectedTemplate = getSelectedTemplate(templateId);
   const displayNameNeedsAttention = needsDisplayNameAttention(profile);
   const profileWarnings = getProfileWarnings(profile);
+  const showYouTubeApiKey = profile.platform === "youtube" || /(?:youtube\.com|youtu\.be)/i.test(inputUrl);
 
   useEffect(() => {
     void generateOutput();
@@ -57,8 +59,11 @@ export default function Page() {
     setStatus(RESOLVING_STATUS_MESSAGE);
 
     try {
-      const data = await resolveSocialProfileClient(inputUrl);
+      const data = await resolveSocialProfileClient(inputUrl, youtubeApiKey);
       setProfile(data);
+      if (data.platform === "youtube" && templateId === "reactions-summary") {
+        setTemplateId("author-posts-summary");
+      }
       setStatus(buildResolvedStatusMessage(data));
     } catch (error) {
       const message = error instanceof Error ? error.message : "URL の解析に失敗しました。";
@@ -127,7 +132,7 @@ export default function Page() {
       <section className="hero">
         <h1>SNS URL Template Generator</h1>
         <p>
-          X / Threads / Instagram / TikTok の投稿 URL から、媒体掲載向けの WordPress
+          X / Threads / Instagram / TikTok / YouTube の投稿 URL から、媒体掲載向けの WordPress
           ブロックエディタ用テキストを生成します。URL 解析後の値はそのまま手動調整できます。
         </p>
       </section>
@@ -192,6 +197,21 @@ export default function Page() {
             <span>投稿 URL でも解析します。取得しきれない値は下で手動編集できます。</span>
           </div>
 
+          {showYouTubeApiKey ? (
+            <div className="field">
+              <label htmlFor="youtubeApiKey">YouTube Data API キー（任意）</label>
+              <input
+                id="youtubeApiKey"
+                className="input"
+                type="password"
+                autoComplete="off"
+                value={youtubeApiKey}
+                onChange={(event) => setYoutubeApiKey(event.target.value)}
+              />
+              <span>入力すると再生数と高評価数を取得します。キーは保存されません。公開サイトで使うキーは HTTP リファラーで利用先を制限してください。</span>
+            </div>
+          ) : null}
+
           <div className="field">
             <label>サンプルURL</label>
             <div className="chips">
@@ -220,19 +240,20 @@ export default function Page() {
                     id={`reactionUrl${index + 1}`}
                     className="input"
                     type="url"
-                    placeholder={`https://example.com/post/${index + 1}`}
+                    placeholder={profile.platform === "youtube" ? "https://youtu.be/jfKfPfyJRdk" : `https://example.com/post/${index + 1}`}
                     value={reactionUrl}
                     onChange={(event) => updateReactionUrl(index, event.target.value)}
                   />
                 ))}
               </div>
-              <span>空欄は未挿入になります。入力したURLは既存ルールで正規化して shortcode-preview に差し込みます。</span>
+              <span>{profile.platform === "youtube" ? "YouTube の共有 URL は watch?v= 形式に直し、YouTube 埋め込みブロックとして挿入します。空欄は挿入しません。" : "空欄は未挿入になります。入力したURLは既存ルールで正規化して shortcode-preview に差し込みます。"}</span>
             </div>
           ) : null}
 
           <button className="button" type="button" onClick={handleResolve} disabled={isResolving}>
             {isResolving ? "解析中..." : "テンプレートを出力"}
           </button>
+          <p className="status" role="status">{status}</p>
 
           <div className="profileSection">
             <h2 className="sectionTitle">編集可能なプロフィール情報</h2>
@@ -249,6 +270,7 @@ export default function Page() {
                 <option value="threads">Threads</option>
                 <option value="instagram">Instagram</option>
                 <option value="tiktok">TikTok</option>
+                <option value="youtube">YouTube</option>
               </select>
             </div>
 
@@ -264,7 +286,7 @@ export default function Page() {
               </div>
 
               <div className="field">
-                <label htmlFor="userName">表示名</label>
+                <label htmlFor="userName">{profile.platform === "youtube" ? "クリエイター名" : "表示名"}</label>
                 <input
                   id="userName"
                   className={`input${displayNameNeedsAttention ? " inputAlert" : ""}`}
@@ -276,7 +298,7 @@ export default function Page() {
 
             <div className="inline profileInline">
               <div className="field">
-                <label htmlFor="viewCount">{profile.platform === "tiktok" ? "再生数" : "表示数"}</label>
+                <label htmlFor="viewCount">{profile.platform === "tiktok" || profile.platform === "youtube" ? "再生数" : "表示数"}</label>
                 <input
                   id="viewCount"
                   className="input"
@@ -286,7 +308,7 @@ export default function Page() {
               </div>
 
               <div className="field">
-                <label htmlFor="likeCount">いいね数</label>
+                <label htmlFor="likeCount">{profile.platform === "youtube" ? "高評価数" : "いいね数"}</label>
                 <input
                   id="likeCount"
                   className="input"

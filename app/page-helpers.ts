@@ -7,6 +7,7 @@ export const SAMPLE_URLS = [
   { label: "Threads", url: "https://www.threads.com/@zuck/post/DLk8_example" },
   { label: "Instagram", url: "https://www.instagram.com/nasa/reel/DLk8_example/" },
   { label: "TikTok", url: "https://www.tiktok.com/@nba/video/7480000000000000000" },
+  { label: "YouTube", url: "https://youtu.be/jfKfPfyJRdk" },
 ];
 
 export const DEFAULT_STATUS_MESSAGE =

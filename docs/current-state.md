@@ -10,6 +10,7 @@
 - Threads
 - Instagram
 - TikTok
+- YouTube
 
 ## 現在の UI
 
@@ -31,6 +32,8 @@
 ## 現在の実装方針
 
 - 固定テンプレートに URL 由来の値を差し込む
+- YouTube は短縮 URL を watch URL に統一し、WordPress の YouTube 埋め込みブロックを出力する
+- YouTube のクリエイター名・チャンネル URL は oEmbed、再生数・高評価数は任意入力の Data API キーで取得を試みる
 - 自動取得しきれない項目は UI で手動補完する
 - GitHub Pages 公開を前提に、ブラウザ上で完結する構成を優先する
 

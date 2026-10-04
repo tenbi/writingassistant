@@ -28,6 +28,12 @@ export const PLATFORM_LABELS: Record<
     introPostLabel: "TikTok",
     postLabel: "TikTok",
   },
+  youtube: {
+    label: "YouTube",
+    mediaLabel: "YouTubeチャンネル",
+    introPostLabel: "YouTube",
+    postLabel: "YouTube",
+  },
 };
 
 export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
@@ -37,7 +43,7 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     description: "反応まとめ用の固定文面テンプレートに、URL由来の情報だけ差し込みます。",
     usesReactionUrls: true,
     content: `<!-- wp:paragraph -->
-<p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「いいね」を獲得しています。</p>
+<p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「{{like_label}}」を獲得しています。</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
@@ -158,7 +164,7 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     description: "投稿者の他投稿導線に寄せた固定文面テンプレートに、URL由来の情報だけ差し込みます。",
     usesReactionUrls: true,
     content: `<!-- wp:paragraph -->
-<p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「いいね」を獲得しています。</p>
+<p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「{{like_label}}」を獲得しています。</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
@@ -279,7 +285,7 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     description: "1ページ目の投稿を2ページ目でも再掲する固定文面テンプレートです。",
     usesReactionUrls: false,
     content: `<!-- wp:paragraph -->
-<p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「いいね」を獲得しています。</p>
+<p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「{{like_label}}」を獲得しています。</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->

@@ -46,7 +46,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「{{like_label}}」を獲得しています。</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode}}
+<!-- /wp:shortcode -->
 
 <!-- wp:heading -->
 <h2 class="wp-block-heading">※ネタバレをしない見出しを入れてください※</h2>
@@ -84,13 +86,19 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">ネットの反応を見る</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_1}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_1}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_2}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_2}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_3}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_3}}
+<!-- /wp:shortcode -->
 
-<!-- wp:paragraph {"fontSize":"small"} -->
+{{x_reactions_notice_1}}<!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">{{credit_text}}</p>
 <!-- /wp:paragraph -->
 
@@ -118,7 +126,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">話題の投稿</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode}}
+<!-- /wp:shortcode -->
 
 <!-- wp:shortcode -->
 [page_btn 1]記事を読む[/page_btn]
@@ -128,13 +138,19 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">ネットの反応を見る</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_4}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_4}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_5}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_5}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_6}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_6}}
+<!-- /wp:shortcode -->
 
-<!-- wp:paragraph {"fontSize":"small"} -->
+{{x_reactions_notice_2}}<!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">{{credit_text}}</p>
 <!-- /wp:paragraph -->
 
@@ -167,7 +183,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「{{like_label}}」を獲得しています。</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode}}
+<!-- /wp:shortcode -->
 
 <!-- wp:heading -->
 <h2 class="wp-block-heading">※ネタバレをしない見出しを入れてください※</h2>
@@ -205,11 +223,17 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">{{author_label}}さんの投稿をもっと見る</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_1}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_1}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_2}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_2}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_3}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_3}}
+<!-- /wp:shortcode -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">{{credit_text}}</p>
@@ -239,7 +263,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">話題の投稿</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode}}
+<!-- /wp:shortcode -->
 
 <!-- wp:shortcode -->
 [page_btn 1]記事を読む[/page_btn]
@@ -249,11 +275,17 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">{{author_label}}さんの投稿をもっと見る</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_4}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_4}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_5}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_5}}
+<!-- /wp:shortcode -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode_6}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode_6}}
+<!-- /wp:shortcode -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">{{credit_text}}</p>
@@ -288,7 +320,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <p>　○○（※ネタバレをしないように内容を要約）が、{{intro_platform_post_label}}で話題です。{{engagement_count}}回以上{{engagement_label}}され、およそ{{likes_count}}件の「{{like_label}}」を獲得しています。</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode}}
+<!-- /wp:shortcode -->
 
 <!-- wp:heading -->
 <h2 class="wp-block-heading">※ネタバレをしない見出しを入れてください※</h2>
@@ -350,7 +384,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
 <h2 class="wp-block-heading">話題の投稿</h2>
 <!-- /wp:heading -->
 
-<!-- wp:shortcode-preview/shortcode-preview {"shortcodeText":"{{embed_shortcode}}"} /-->
+<!-- wp:shortcode -->
+{{embed_shortcode}}
+<!-- /wp:shortcode -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">{{credit_text}}</p>

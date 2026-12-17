@@ -73,4 +73,6 @@ export type TemplateVariables = {
   profile_url: string;
   user_id_link: string;
   credit_text: string;
+  x_reactions_notice_1: string;
+  x_reactions_notice_2: string;
 };

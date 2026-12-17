@@ -13,6 +13,7 @@ export function renderTemplate({ templateId, profile, creditType, reactionUrls }
   const reactionShortcodes = Array.from({ length: 6 }, (_, index) =>
     buildEmbedShortcodeFromInput(reactionUrls[index] ?? "", profile.platform),
   );
+  const reactionPlatforms = Array.from({ length: 6 }, (_, index) => detectReactionPlatform(reactionUrls[index] ?? ""));
 
   const variables: TemplateVariables = {
     platform: platformCopy.mediaLabel,
@@ -42,17 +43,21 @@ export function renderTemplate({ templateId, profile, creditType, reactionUrls }
     profile_url: profile.profileUrl,
     user_id_link: buildUserIdLink(userIdWithAt, profile.profileUrl),
     credit_text: buildCreditText(creditType, platformCopy.label, authorLabel, userIdWithAt, profile.profileUrl, profile.platform === "youtube"),
+    x_reactions_notice_1: buildXReactionsNoticeBlock(reactionPlatforms.slice(0, 3), profile.platform),
+    x_reactions_notice_2: buildXReactionsNoticeBlock(reactionPlatforms.slice(3, 6), profile.platform),
   };
 
   const content = profile.platform === "youtube" ? convertYouTubeEmbeds(template.content, variables) : template.content;
-  return content.replace(/\{\{(\w+)\}\}/g, (_, key: keyof TemplateVariables) => {
-    return variables[key] ?? "";
-  });
+  return content
+    .replace(/\{\{(\w+)\}\}/g, (_, key: keyof TemplateVariables) => {
+      return variables[key] ?? "";
+    })
+    .replace(/<!-- wp:shortcode -->\n\s*\n<!-- \/wp:shortcode -->\n\n/g, "");
 }
 
 function convertYouTubeEmbeds(content: string, variables: TemplateVariables): string {
   return content.replace(
-    /<!-- wp:shortcode-preview\/shortcode-preview \{"shortcodeText":"\{\{(embed_shortcode(?:_[1-6])?)\}\}"\} \/-->/g,
+    /<!-- wp:shortcode -->\n\{\{(embed_shortcode(?:_[1-6])?)\}\}\n<!-- \/wp:shortcode -->/g,
     (_, key: keyof TemplateVariables) => buildYouTubeEmbedBlock(variables[key]),
   )
     .replaceAll("投稿したのは、{{platform_post_label}}ユーザーの", "動画を公開したのは、YouTubeクリエイターの")
@@ -73,6 +78,37 @@ function buildYouTubeEmbedBlock(url: string): string {
     '</div></figure>',
     '<!-- /wp:embed -->',
   ].join("\r\n");
+}
+
+const X_TERMS_NOTICE =
+  "※当記事では、X社が定める「ユーザーの権利およびコンテンツに対する権利の許諾」に基づいてポストを利用しています";
+
+// Xの反応まとめ（埋め込み3件ごと）の直下に入れる許諾表記ブロック。
+// 入力済みURLにXのポストが含まれる場合に挿入する。URLが未入力の場合は、メイン投稿がXなら
+// 後からXのポストを貼る前提で挿入しておく（表記漏れ防止）。
+function buildXReactionsNoticeBlock(
+  platforms: Array<RenderTemplateRequest["profile"]["platform"] | null>,
+  mainPlatform: RenderTemplateRequest["profile"]["platform"],
+): string {
+  const entered = platforms.filter((platform) => platform !== null);
+  const hasXPost = entered.length > 0 ? entered.includes("x") : mainPlatform === "x";
+
+  if (!hasXPost) {
+    return "";
+  }
+
+  return [
+    '<!-- wp:paragraph {"fontSize":"small"} -->',
+    `<p class="has-small-font-size">${X_TERMS_NOTICE}</p>`,
+    "<!-- /wp:paragraph -->",
+    "",
+    "",
+  ].join("\n");
+}
+
+function detectReactionPlatform(inputUrl: string): RenderTemplateRequest["profile"]["platform"] | null {
+  const trimmed = inputUrl.trim();
+  return trimmed ? detectPlatform(trimmed) : null;
 }
 
 function buildUserIdLink(userIdWithAt: string, profileUrl: string): string {

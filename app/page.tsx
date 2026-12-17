@@ -246,7 +246,7 @@ export default function Page() {
                   />
                 ))}
               </div>
-              <span>{profile.platform === "youtube" ? "YouTube の共有 URL は watch?v= 形式に直し、YouTube 埋め込みブロックとして挿入します。空欄は挿入しません。" : "空欄は未挿入になります。入力したURLは既存ルールで正規化して shortcode-preview に差し込みます。"}</span>
+              <span>{profile.platform === "youtube" ? "YouTube の共有 URL は watch?v= 形式に直し、YouTube 埋め込みブロックとして挿入します。空欄は挿入しません。" : "空欄は未挿入になります。入力したURLは既存ルールで正規化してショートコードブロックに差し込みます。"}</span>
             </div>
           ) : null}
 
